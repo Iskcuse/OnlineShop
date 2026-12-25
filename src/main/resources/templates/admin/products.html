@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Товары — Админка')}"></head>
+<body>
+<header th:replace="~{fragments :: adminHeader}"></header>
+<main class="wrap">
+    <div class="title-row"><h1>Товары</h1><a class="button" th:href="@{/admin/products/new}">Добавить товар</a></div>
+    <div th:replace="~{fragments :: messages}"></div>
+    <div class="scroll">
+    <table>
+        <thead><tr><th>ID</th><th>Название</th><th>Категория</th><th class="num">Цена, сом</th><th class="num">Склад</th><th>Действия</th></tr></thead>
+        <tbody>
+        <tr th:each="p : ${products}">
+            <td th:text="${p.id}">1</td>
+            <td th:text="${p.name}">Товар</td>
+            <td th:text="${p.category.name}">Книги</td>
+            <td class="num" th:text="${#numbers.formatDecimal(p.price, 1, 'WHITESPACE', 2, 'POINT')}">100.00</td>
+            <td class="num" th:text="${p.stock}">5</td>
+            <td class="actions">
+                <a th:href="@{/admin/products/{id}(id=${p.id})}">Изменить</a>
+                <form th:action="@{/admin/products/{id}/delete(id=${p.id})}" method="post" onsubmit="return confirm('Удалить товар?')"><button class="link">Удалить</button></form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+    </div>
+
+    <h2>Категории</h2>
+    <ul class="tags"><li th:each="c : ${categories}" th:text="${c.name}">Книги</li></ul>
+    <form class="filter" th:action="@{/admin/categories}" method="post">
+        <label>Новая категория <input name="name" required maxlength="50"></label>
+        <button>Добавить категорию</button>
+    </form>
+</main>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Отчёты — Админка')}"></head>
+<body>
+<header th:replace="~{fragments :: adminHeader}"></header>
+<main class="wrap">
+    <h1>Отчёты</h1>
+    <h2>Выручка по категориям</h2>
+    <table>
+        <thead><tr><th>Категория</th><th class="num">Продано, шт.</th><th class="num">Выручка, сом</th></tr></thead>
+        <tbody>
+        <tr th:each="r : ${revenue}">
+            <td th:text="${r.category()}">Книги</td>
+            <td class="num" th:text="${r.unitsSold()}">3</td>
+            <td class="num" th:text="${#numbers.formatDecimal(r.revenue(), 1, 'WHITESPACE', 2, 'POINT')}">100.00</td>
+        </tr>
+        </tbody>
+    </table>
+
+    <h2>Лучшие покупатели</h2>
+    <form class="filter" th:action="@{/admin/reports}" method="get">
+        <label>Потратили от, сом <input name="minTotal" type="number" min="0" step="any" required th:value="${minTotal}"></label>
+        <button>Показать</button>
+    </form>
+    <p class="empty" th:if="${#lists.isEmpty(top)}">Таких покупателей нет.</p>
+    <table th:unless="${#lists.isEmpty(top)}">
+        <thead><tr><th>Покупатель</th><th>Город</th><th class="num">Заказов</th><th class="num">Потрачено, сом</th></tr></thead>
+        <tbody>
+        <tr th:each="r : ${top}">
+            <td th:text="${r.fullName()}">Алина</td>
+            <td th:text="${r.city()}">Бишкек</td>
+            <td class="num" th:text="${r.ordersCount()}">2</td>
+            <td class="num" th:text="${#numbers.formatDecimal(r.totalSpent(), 1, 'WHITESPACE', 2, 'POINT')}">100.00</td>
+        </tr>
+        </tbody>
+    </table>
+
+    <h2>Заказы по статусам</h2>
+    <table>
+        <thead><tr><th>Статус</th><th class="num">Заказов</th><th class="num">Сумма, сом</th><th class="num">Средний чек, сом</th></tr></thead>
+        <tbody>
+        <tr th:each="r : ${byStatus}">
+            <td th:text="${r.title()}">Новый</td>
+            <td class="num" th:text="${r.count()}">1</td>
+            <td class="num" th:text="${#numbers.formatDecimal(r.sum(), 1, 'WHITESPACE', 2, 'POINT')}">100.00</td>
+            <td class="num" th:text="${#numbers.formatDecimal(r.average(), 1, 'WHITESPACE', 2, 'POINT')}">100.00</td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+</body>
+</html>

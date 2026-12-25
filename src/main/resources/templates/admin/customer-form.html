@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Покупатель — Админка')}"></head>
+<body>
+<header th:replace="~{fragments :: adminHeader}"></header>
+<main class="wrap">
+    <form class="panel narrow" method="post" th:action="${id == null} ? @{/admin/customers/new} : @{/admin/customers/{id}(id=${id})}">
+        <h1 th:text="${id == null} ? 'Новый покупатель' : 'Изменить покупателя'">Покупатель</h1>
+    <div th:replace="~{fragments :: messages}"></div>
+            <label>Имя и фамилия <input name="fullName" required maxlength="100" autocomplete="name" th:value="${form.fullName}"></label>
+            <label>Email <input name="email" type="email" required maxlength="100" autocomplete="email" th:value="${form.email}"></label>
+            <label>Телефон (необязательно) <input name="phone" type="tel" pattern="\+?[0-9]{6,15}" title="Только цифры и +, от 6 до 15 цифр" placeholder="+996555111222" autocomplete="tel" th:value="${form.phone}"></label>
+            <label>Город <input name="city" required maxlength="50" autocomplete="address-level2" th:value="${form.city}"></label>
+        <button>Сохранить</button>
+        <a th:href="@{/admin/customers}">Отмена</a>
+    </form>
+</main>
+</body>
+</html>

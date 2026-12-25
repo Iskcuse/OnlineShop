@@ -1,0 +1,6 @@
+target/
+.idea/
+*.iml
+
+# Пароли — только на своём компьютере
+local.properties

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Заказы — Админка')}"></head>
+<body>
+<header th:replace="~{fragments :: adminHeader}"></header>
+<main class="wrap">
+    <h1>Заказы</h1>
+    <div th:replace="~{fragments :: messages}"></div>
+    <p th:if="${customer != null}">Покупатель: <strong th:text="${customer.fullName}">Алина</strong>. <a th:href="@{/admin/orders}">Показать все заказы</a></p>
+    <p class="empty" th:if="${#lists.isEmpty(orders)}">Заказов пока нет.</p>
+
+    <article class="order" th:each="o : ${orders}">
+        <header>
+            <h2>№<span th:text="${o.id}">1</span></h2>
+            <span class="status" th:classappend="${o.status.name()}" th:text="${o.status.title}">Новый</span>
+            <span class="muted" th:text="${#temporals.format(o.createdAt, 'dd.MM.yyyy HH:mm')}">01.10.2026 12:30</span>
+            <a th:href="@{/admin/orders(customerId=${o.customer.id})}" th:text="${o.customer.fullName}">Алина</a>
+            <span class="muted" th:text="${o.customer.city}">Бишкек</span>
+        </header>
+        <ul>
+            <li th:each="i : ${o.items}"><span th:text="${i.product.name}">Товар</span> × <span th:text="${i.quantity}">1</span> = <span th:text="${#numbers.formatDecimal(i.subtotal, 1, 'WHITESPACE', 2, 'POINT')}">100.00</span> сом</li>
+        </ul>
+        <footer>
+            <strong><span th:text="${#numbers.formatDecimal(o.total, 1, 'WHITESPACE', 2, 'POINT')}">100.00</span> сом</strong>
+            <th:block th:each="s : ${statuses}">
+                <form th:if="${o.status.canMoveTo(s)}" th:action="@{/admin/orders/{id}/status(id=${o.id})}" method="post">
+                    <input type="hidden" name="status" th:value="${s.name()}">
+                    <button class="second">Статус: <span th:text="${s.title}">Оплачен</span></button>
+                </form>
+            </th:block>
+        </footer>
+    </article>
+</main>
+</body>
+</html>

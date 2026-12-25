@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Заказ оформлен — Интернет-магазин')}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main class="wrap">
+    <h1>Заказ №<span th:text="${order.id}">1</span> оформлен</h1>
+    <table>
+        <thead><tr><th>Товар</th><th class="num">Кол-во</th><th class="num">Сумма, сом</th></tr></thead>
+        <tbody>
+        <tr th:each="i : ${order.items}">
+            <td th:text="${i.product.name}">Товар</td>
+            <td class="num" th:text="${i.quantity}">1</td>
+            <td class="num" th:text="${#numbers.formatDecimal(i.subtotal, 1, 'WHITESPACE', 2, 'POINT')}">100.00</td>
+        </tr>
+        </tbody>
+    </table>
+    <p class="total">Итого: <span th:text="${#numbers.formatDecimal(order.total, 1, 'WHITESPACE', 2, 'POINT')}">100.00</span> сом</p>
+    <p><a th:href="@{/}">Вернуться в каталог</a></p>
+</main>
+</body>
+</html>

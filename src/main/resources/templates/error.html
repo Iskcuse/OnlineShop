@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Ошибка — Интернет-магазин')}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main class="wrap">
+    <h1>Страница не открылась</h1>
+    <p th:if="${message != null and message != ''}" th:text="${message}">Описание ошибки</p>
+    <p th:unless="${message != null and message != ''}">Проверьте адрес или попробуйте ещё раз.</p>
+    <p><a th:href="@{/}">Перейти в каталог</a></p>
+</main>
+</body>
+</html>

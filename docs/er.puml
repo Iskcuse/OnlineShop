@@ -1,0 +1,50 @@
+@startuml
+' ER-диаграмма базы shop_db
+hide circle
+skinparam linetype ortho
+
+entity "customers" as customers {
+  * id : SERIAL <<PK>>
+  --
+  * full_name : VARCHAR(100)
+  * email : VARCHAR(100) <<UNIQUE>>
+  phone : VARCHAR(20)
+  * city : VARCHAR(50)
+}
+
+entity "categories" as categories {
+  * id : SERIAL <<PK>>
+  --
+  * name : VARCHAR(50) <<UNIQUE>>
+}
+
+entity "products" as products {
+  * id : SERIAL <<PK>>
+  --
+  * name : VARCHAR(100)
+  * price : NUMERIC(10,2)
+  * stock : INT
+  * category_id : INT <<FK>>
+}
+
+entity "orders" as orders {
+  * id : SERIAL <<PK>>
+  --
+  * customer_id : INT <<FK>>
+  * created_at : TIMESTAMP
+  * status : VARCHAR(20)
+}
+
+entity "order_items" as order_items {
+  * order_id : INT <<PK, FK>>
+  * product_id : INT <<PK, FK>>
+  --
+  * quantity : INT
+  * price : NUMERIC(10,2)
+}
+
+categories ||--o{ products : "1 : N"
+customers  ||--o{ orders : "1 : N"
+orders     ||--|{ order_items : "1 : N"
+products   ||--o{ order_items : "1 : N"
+@enduml

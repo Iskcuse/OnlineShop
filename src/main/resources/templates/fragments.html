@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title}">Интернет-магазин</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<header th:fragment="header" class="top">
+    <div class="wrap top-row">
+        <a class="brand" th:href="@{/}">Интернет-магазин</a>
+        <nav>
+            <a th:href="@{/}">Каталог</a>
+            <a th:href="@{/cart}">Корзина <span class="count" th:if="${cartCount != null and cartCount > 0}" th:text="${cartCount}">2</span></a>
+            <a th:href="@{/admin/orders}">Админка</a>
+        </nav>
+    </div>
+</header>
+
+<header th:fragment="adminHeader" class="top admin">
+    <div class="wrap top-row">
+        <a class="brand" th:href="@{/admin/orders}">Админка</a>
+        <nav>
+            <a th:href="@{/admin/orders}">Заказы</a>
+            <a th:href="@{/admin/products}">Товары</a>
+            <a th:href="@{/admin/customers}">Покупатели</a>
+            <a th:href="@{/admin/reports}">Отчёты</a>
+            <a th:href="@{/}">На сайт</a>
+            <form th:action="@{/logout}" method="post"><button class="link">Выйти</button></form>
+        </nav>
+    </div>
+</header>
+
+<div th:fragment="messages">
+    <p class="note ok" role="status" th:if="${message != null}" th:text="${message}">Готово</p>
+    <p class="note bad" role="alert" th:if="${error != null}" th:text="${error}">Ошибка</p>
+</div>
+
+</body>
+</html>

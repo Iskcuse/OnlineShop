@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Корзина — Интернет-магазин')}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main class="wrap">
+    <h1>Корзина</h1>
+    <div th:replace="~{fragments :: messages}"></div>
+    <p class="empty" th:if="${#lists.isEmpty(lines)}">В корзине пусто. <a th:href="@{/}">Перейти в каталог</a></p>
+
+    <div class="cart" th:unless="${#lists.isEmpty(lines)}">
+        <section>
+            <div class="line" th:each="line : ${lines}">
+                <div class="line-name">
+                    <strong th:text="${line.product().name}">Товар</strong>
+                    <span class="muted"><span th:text="${#numbers.formatDecimal(line.product().price, 1, 'WHITESPACE', 2, 'POINT')}">100.00</span> сом за шт.</span>
+                    <span class="out" th:unless="${line.enough()}">На складе только <span th:text="${line.product().stock}">1</span> шт.</span>
+                </div>
+                <form class="qty" th:action="@{/cart/update}" method="post">
+                    <input type="hidden" name="productId" th:value="${line.product().id}">
+                    <input name="quantity" type="number" min="1" max="999" required aria-label="Количество" th:value="${line.quantity()}">
+                    <button class="second">Обновить</button>
+                </form>
+                <span class="sum"><span th:text="${#numbers.formatDecimal(line.subtotal(), 1, 'WHITESPACE', 2, 'POINT')}">100.00</span> сом</span>
+                <form th:action="@{/cart/remove}" method="post">
+                    <input type="hidden" name="productId" th:value="${line.product().id}">
+                    <button class="link">Убрать</button>
+                </form>
+            </div>
+            <p class="total">Итого: <span th:text="${#numbers.formatDecimal(total, 1, 'WHITESPACE', 2, 'POINT')}">100.00</span> сом</p>
+        </section>
+
+        <form class="panel" th:action="@{/checkout}" method="post">
+            <h2>Оформление заказа</h2>
+            <label>Имя и фамилия <input name="fullName" required maxlength="100" autocomplete="name" th:value="${form.fullName}"></label>
+            <label>Email <input name="email" type="email" required maxlength="100" autocomplete="email" th:value="${form.email}"></label>
+            <label>Телефон (необязательно) <input name="phone" type="tel" pattern="\+?[0-9]{6,15}" title="Только цифры и +, от 6 до 15 цифр" placeholder="+996555111222" autocomplete="tel" th:value="${form.phone}"></label>
+            <label>Город <input name="city" required maxlength="50" autocomplete="address-level2" th:value="${form.city}"></label>
+            <button>Оформить заказ</button>
+        </form>
+    </div>
+</main>
+</body>
+</html>

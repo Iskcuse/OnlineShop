@@ -1,0 +1,138 @@
+@startuml
+' Class diagram: слои model / dao / service / web
+skinparam classAttributeIconSize 0
+
+package model {
+  class Customer {
+    -id: Integer
+    -fullName: String
+    -email: String
+    -phone: String
+    -city: String
+    +setEmail(email: String)
+    +equals(o: Object): boolean
+    +hashCode(): int
+  }
+  class Category {
+    -id: Integer
+    -name: String
+  }
+  class Product {
+    -id: Integer
+    -name: String
+    -price: BigDecimal
+    -stock: int
+    -category: Category
+  }
+  class Order {
+    -id: Integer
+    -customer: Customer
+    -createdAt: LocalDateTime
+    -status: OrderStatus
+    -items: List<OrderItem>
+    +addItem(item: OrderItem)
+    +getTotal(): BigDecimal
+    +setStatus(next: OrderStatus)
+  }
+  class OrderItem {
+    -product: Product
+    -quantity: int
+    -price: BigDecimal
+    +getSubtotal(): BigDecimal
+  }
+  enum OrderStatus {
+    NEW
+    PAID
+    SHIPPED
+    CANCELLED
+    +canMoveTo(next: OrderStatus): boolean
+  }
+}
+
+package dao {
+  class CustomerDao <<Repository>> {
+    +create(c: Customer): Customer
+    +findById(id: int): Optional<Customer>
+    +findByEmail(email: String): Optional<Customer>
+    +search(text: String): List<Customer>
+    +update(c: Customer): boolean
+    +delete(id: int): boolean
+  }
+  class ProductDao <<Repository>> {
+    +create(p: Product): Product
+    +findById(id: int): Optional<Product>
+    +findAll(): List<Product>
+    +search(text, categoryId, maxPrice): List<Product>
+    +update(p: Product): boolean
+    +takeFromStock(id: int, quantity: int): boolean
+    +returnToStock(orderId: int)
+    +delete(id: int): boolean
+  }
+  class CategoryDao <<Repository>> {
+    +create(c: Category): Category
+    +findById(id: int): Optional<Category>
+    +findAll(): List<Category>
+  }
+  class OrderDao <<Repository>> {
+    +insertOrder(o: Order)
+    +insertItem(orderId: int, i: OrderItem)
+    +lock(orderId: int)
+    +updateStatus(id: int, s: OrderStatus)
+    +findById(id: int): Optional<Order>
+    +findByCustomer(id: int): List<Order>
+    +findAll(): List<Order>
+  }
+  class ReportDao <<Repository>> {
+    +revenueByCategory(): List<CategoryRevenue>
+    +topCustomers(min: BigDecimal): List<CustomerStats>
+    +ordersByStatus(): List<StatusStats>
+  }
+}
+
+package service {
+  class CustomerService <<Transactional>>
+  class ProductService <<Transactional>>
+  class OrderService <<Transactional>> {
+    +checkout(contact: Customer, cart: Map<Integer,Integer>): Order
+    +changeStatus(orderId: int, s: OrderStatus): Order
+  }
+  class ReportService <<Transactional>>
+}
+
+package web {
+  class ShopController <<Controller>>
+  class AdminController <<Controller>>
+  class Cart <<SessionScope>>
+}
+
+package config {
+  class SecurityConfig
+  class DatabaseUrl
+}
+
+class ShopApplication
+
+' связи модели
+Product "*" --> "1" Category
+Order "*" --> "1" Customer
+Order "1" *-- "1..*" OrderItem : композиция
+OrderItem "*" --> "1" Product
+Order --> OrderStatus
+
+' слои
+ShopApplication ..> DatabaseUrl
+ShopController --> ProductService
+ShopController --> OrderService
+ShopController --> Cart
+AdminController --> CustomerService
+AdminController --> ProductService
+AdminController --> OrderService
+AdminController --> ReportService
+CustomerService --> CustomerDao
+ProductService --> ProductDao
+ProductService --> CategoryDao
+OrderService --> OrderDao
+OrderService --> CustomerDao
+OrderService --> ProductDao
+ReportService --> ReportDao
+@enduml

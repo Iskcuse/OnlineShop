@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Каталог — Интернет-магазин')}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main class="wrap">
+    <h1>Каталог</h1>
+    <div th:replace="~{fragments :: messages}"></div>
+    <form class="filter" th:action="@{/}" method="get">
+        <label>Название <input name="q" type="search" th:value="${q}"></label>
+        <label>Категория
+            <select name="categoryId">
+                <option value="">Любая</option>
+                <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}" th:selected="${c.id == categoryId}">Книги</option>
+            </select>
+        </label>
+        <label>Цена до, сом <input name="maxPrice" type="number" min="1" step="any" th:value="${maxPrice}"></label>
+        <button>Найти</button>
+        <a th:href="@{/}">Сбросить</a>
+    </form>
+
+    <p class="empty" th:if="${#lists.isEmpty(products)}">Ничего не нашлось. Попробуйте изменить название, категорию или цену.</p>
+
+    <ul class="cards">
+        <li class="card" th:each="p : ${products}">
+            <span class="muted" th:text="${p.category.name}">Книги</span>
+            <h2 th:text="${p.name}">Чистый код</h2>
+            <p class="price"><span th:text="${#numbers.formatDecimal(p.price, 1, 'WHITESPACE', 2, 'POINT')}">1350.00</span> сом</p>
+            <p class="stock" th:if="${p.stock > 0}">На складе: <span th:text="${p.stock}">5</span> шт.</p>
+            <p class="stock out" th:if="${p.stock == 0}">Нет в наличии</p>
+            <form th:if="${p.stock > 0}" th:action="@{/cart/add}" method="post">
+                <input type="hidden" name="productId" th:value="${p.id}">
+                <input type="hidden" name="q" th:value="${q}">
+                <input type="hidden" name="categoryId" th:value="${categoryId}">
+                <input type="hidden" name="maxPrice" th:value="${maxPrice}">
+                <button>В корзину</button>
+            </form>
+        </li>
+    </ul>
+</main>
+</body>
+</html>

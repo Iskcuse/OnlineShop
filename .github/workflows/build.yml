@@ -1,0 +1,50 @@
+name: Сборка и проверка
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch: # кнопка «Run workflow»
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: shop_db
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d shop_db"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - uses: actions/checkout@v6
+
+      # Тот же Dockerfile, что и на Render. Внутри запускаются и тесты
+      - name: Собрать
+        run: docker build -t online-shop .
+
+      # Пароли только для этой временной базы
+      - name: Запустить
+        run: >-
+          docker run -d --name shop --network host
+          -e DATABASE_URL=postgresql://postgres:postgres@localhost:5432/shop_db
+          -e ADMIN_PASSWORD=ci-password
+          online-shop
+
+      - name: Проверить страницы и заказ
+        run: bash .github/smoke-test.sh http://localhost:8080 ci-password
+
+      - name: Лог приложения
+        if: always()
+        run: docker logs shop
